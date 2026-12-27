@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import Image from "next/image";
 import PageLayout from "@/components/layout/PageLayout";
 import { FaGithub } from "react-icons/fa";
 import { HiOutlineExternalLink } from "react-icons/hi";
@@ -8,10 +9,18 @@ import { HiOutlineExternalLink } from "react-icons/hi";
 // Project categories
 type Category = "all" | "backend" | "ai-data" | "mobile-web";
 
+interface ProjectVisual {
+  src: string;
+  alt: string;
+}
 
 interface Project {
   title: string;
+  tagline?: string;
+  badge?: string;
   description: string;
+  highlights?: string[];
+  visual?: ProjectVisual;
   tags: string[];
   category: Category[];
   githubHref?: string;
@@ -21,6 +30,82 @@ interface Project {
 
 // James's software, AI and data projects
 const projects: Project[] = [
+  {
+    title: "Detent",
+    badge: "Featured",
+    tagline:
+      "Deterministic execution control plane and security proxy for autonomous AI agents.",
+    description:
+      "Autonomous agents fail unpredictably when given raw tool access. Detent sits between an agent and external systems as a deterministic security proxy, enforcing strict execution policies, guardrails, and auditability before any action runs.",
+    highlights: [
+      "Designed a policy-enforced execution boundary to prevent unauthorized tool calls and runaway agent behavior.",
+      "Benchmarked architecture and positioning against emerging agent-governance tooling (Runtm, Permit.io, AlterAuth).",
+      "Built for developer teams deploying production AI workflows that require predictable, inspectable guardrails.",
+    ],
+    visual: {
+      src: "/projects/detent-flow.svg",
+      alt: "Detent request flow diagram: Agent to Detent Proxy to Policy Check to External Tools with deterministic allow/block audit log",
+    },
+    tags: [
+      "AI Infrastructure",
+      "Security Proxy",
+      "Agent Guardrails",
+      "Policy Engine",
+    ],
+    category: ["backend", "ai-data"],
+    githubHref: "https://github.com/MuganziJames/detent",
+  },
+  {
+    title: "Datum",
+    badge: "Featured",
+    tagline:
+      "Open-access Structural CI/CD Linter that audits engineering deliverables against design codes.",
+    description:
+      "Structural engineering teams still catch code-compliance errors through slow manual reviews. Datum ingests structural drawings, calculation packs, schedules, and BIM models into a unified Building Graph, then runs automated compliance audits against Eurocode 2, BS 8110, and ACI 318.",
+    highlights: [
+      "Architected as a modular monorepo that normalizes heterogeneous engineering files into a queryable Building Graph.",
+      "Translates multi-standard structural rules (Eurocode 2, BS 8110, ACI 318) into deterministic automated checks.",
+      "Brings software CI/CD verification patterns to civil and structural engineering QA workflows.",
+    ],
+    visual: {
+      src: "/projects/datum-graph.svg",
+      alt: "Datum Building Graph ingestion and Structural CI/CD Linter audit output flagging Eurocode 2, BS 8110, and ACI 318 compliance checks",
+    },
+    tags: [
+      "AEC Tech",
+      "Monorepo",
+      "Graph Architecture",
+      "Eurocode 2",
+      "ACI 318",
+    ],
+    category: ["backend", "ai-data"],
+    githubHref: "https://github.com/MuganziJames/datum",
+  },
+  {
+    title: "Mandrel",
+    badge: "Open-Source Prototype",
+    tagline:
+      "Rebar detailing and cutting-stock optimization platform for beams and columns.",
+    description:
+      "Material waste in reinforced concrete construction often starts at the detailing stage. Mandrel automates rebar detailing and cutting-stock optimization for structural beams and columns using Eurocode 2 standards, cutting down manual calculation overhead and offcut waste.",
+    highlights: [
+      "Applies cutting-stock optimization logic to minimize steel wastage across standard bar lengths.",
+      "Implements Eurocode 2 detailing rules for reinforced concrete beams and columns.",
+      "Open-access engineering tool focused on practical site and design-office usability.",
+    ],
+    visual: {
+      src: "/projects/mandrel-cutting.svg",
+      alt: "Mandrel 12m standard stock bar cutting-stock optimization visual for Eurocode 2 beams and columns",
+    },
+    tags: [
+      "Optimization",
+      "Structural Engineering",
+      "Eurocode 2",
+      "Open Source",
+    ],
+    category: ["backend", "ai-data"],
+    githubHref: "https://github.com/MuganziJames/mandrel",
+  },
   {
     title: "Lintech Mobility - Automotive Operations & Service Platform",
     description:
@@ -245,6 +330,16 @@ const filterTabs: { label: string; value: Category | "all" }[] = [
 
 export default function ProjectsPage() {
   const [activeFilter, setActiveFilter] = useState<Category | "all">("all");
+  const [expandedProjects, setExpandedProjects] = useState<
+    Record<string, boolean>
+  >({});
+
+  const toggleProjectDetails = (title: string) => {
+    setExpandedProjects((prev) => ({
+      ...prev,
+      [title]: !prev[title],
+    }));
+  };
 
   const filteredProjects =
     activeFilter === "all"
@@ -296,72 +391,167 @@ export default function ProjectsPage() {
 
         {/* Projects Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-16">
-          {filteredProjects.map((project, index) => (
-            <article
-              key={project.title}
-              className="border-t border-black/10 pt-6 flex flex-col"
-            >
-              <div className="flex items-start gap-4 mb-5">
-                <span className="text-sm text-gray-400 tabular-nums">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="text-2xl font-bold leading-tight">
-                  {project.title}
-                </h3>
-              </div>
+          {filteredProjects.map((project, index) => {
+            const isExpanded = Boolean(expandedProjects[project.title]);
+            const visualHref = project.githubHref ?? project.liveHref;
 
-              <p className="text-gray-600 leading-relaxed mb-6">
-                {project.description}
-              </p>
+            return (
+              <article
+                key={project.title}
+                className="border-t border-black/10 pt-6 flex flex-col"
+              >
+                <div className="flex items-start justify-between gap-4 mb-3">
+                  <div className="flex items-start gap-4 min-w-0">
+                    <span className="text-sm text-gray-400 tabular-nums mt-1">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="text-2xl font-bold leading-tight">
+                          {project.title}
+                        </h3>
+                        {project.badge && (
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium tracking-wide uppercase border rounded-full ${
+                              project.badge === "Featured"
+                                ? "border-black/20 bg-black text-white"
+                                : "border-black/15 bg-black/[0.04] text-gray-700"
+                            }`}
+                          >
+                            {project.badge}
+                          </span>
+                        )}
+                      </div>
+                      {project.tagline && (
+                        <p className="text-sm font-medium text-gray-800 mt-1.5 leading-snug">
+                          {project.tagline}
+                        </p>
+                      )}
+                    </div>
+                  </div>
 
-              {project.impact && (
-                <p className="text-gray-600 leading-relaxed mb-6">
-                  {project.impact}
-                </p>
-              )}
-
-
-              <div className="flex flex-wrap gap-x-4 gap-y-2 mb-6">
-                {project.tags.map((tag) => (
-                  <span key={tag} className="tech-tag">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              {(project.githubHref || project.liveHref) && (
-                <div className="flex flex-wrap items-center gap-5 mt-auto pt-4 border-t border-black/5">
                   {project.githubHref && (
                     <a
                       href={project.githubHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-medium underline-link transition-opacity hover:opacity-60"
-                      aria-label={`View ${project.title} on GitHub`}
+                      className="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border border-black/15 text-foreground hover:bg-black hover:text-white transition-colors"
+                      aria-label={`Inspect ${project.title} repository on GitHub`}
+                      title="Inspect repository on GitHub"
                     >
-                      <FaGithub className="text-base" aria-hidden="true" />
-                      GitHub
-                    </a>
-                  )}
-                  {project.liveHref && (
-                    <a
-                      href={project.liveHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-medium underline-link transition-opacity hover:opacity-60"
-                      aria-label={`Visit ${project.title}`}
-                    >
-                      <HiOutlineExternalLink
-                        className="text-base"
-                        aria-hidden="true"
-                      />
-                      Visit website
+                      <FaGithub className="text-sm" aria-hidden="true" />
+                      <span>Repo</span>
                     </a>
                   )}
                 </div>
-              )}
-            </article>
-          ))}
+
+                {project.visual && (
+                  <div className="my-4 overflow-hidden rounded-lg border border-black/10 bg-[#111214]">
+                    {visualHref ? (
+                      <a
+                        href={visualHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block transition-transform duration-300 hover:scale-[1.01]"
+                        aria-label={`Open ${project.title} on GitHub`}
+                      >
+                        <Image
+                          src={project.visual.src}
+                          alt={project.visual.alt}
+                          width={800}
+                          height={420}
+                          unoptimized
+                          className="w-full h-auto block"
+                        />
+                      </a>
+                    ) : (
+                      <Image
+                        src={project.visual.src}
+                        alt={project.visual.alt}
+                        width={800}
+                        height={420}
+                        unoptimized
+                        className="w-full h-auto block"
+                      />
+                    )}
+                  </div>
+                )}
+
+                <p className="text-gray-600 leading-relaxed mb-5">
+                  {project.description}
+                </p>
+
+                {project.highlights && project.highlights.length > 0 && (
+                  <div className="mb-6">
+                    <button
+                      type="button"
+                      onClick={() => toggleProjectDetails(project.title)}
+                      aria-expanded={isExpanded}
+                      className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground underline-link hover:opacity-60 transition-opacity"
+                    >
+                      {isExpanded
+                        ? "Hide architecture & highlights"
+                        : "View architecture & highlights"}
+                    </button>
+
+                    {isExpanded && (
+                      <ul className="mt-4 space-y-2.5 border-l-2 border-black/15 pl-4 text-sm text-gray-600 leading-relaxed">
+                        {project.highlights.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+
+                {project.impact && (
+                  <p className="text-gray-600 leading-relaxed mb-6">
+                    {project.impact}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap gap-x-4 gap-y-2 mb-6">
+                  {project.tags.map((tag) => (
+                    <span key={tag} className="tech-tag">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                {(project.githubHref || project.liveHref) && (
+                  <div className="flex flex-wrap items-center gap-5 mt-auto pt-4 border-t border-black/5">
+                    {project.githubHref && (
+                      <a
+                        href={project.githubHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-sm font-medium underline-link transition-opacity hover:opacity-60"
+                        aria-label={`View ${project.title} on GitHub`}
+                      >
+                        <FaGithub className="text-base" aria-hidden="true" />
+                        GitHub
+                      </a>
+                    )}
+                    {project.liveHref && (
+                      <a
+                        href={project.liveHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-sm font-medium underline-link transition-opacity hover:opacity-60"
+                        aria-label={`Visit ${project.title}`}
+                      >
+                        <HiOutlineExternalLink
+                          className="text-base"
+                          aria-hidden="true"
+                        />
+                        Visit website
+                      </a>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       </div>
     </PageLayout>
