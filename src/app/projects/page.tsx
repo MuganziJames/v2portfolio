@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import Image from "next/image";
 import PageLayout from "@/components/layout/PageLayout";
 import { FaGithub } from "react-icons/fa";
@@ -130,7 +130,8 @@ const projects: Project[] = [
     ],
     category: ["backend", "mobile-web"],
     liveHref: "https://lintechmobility.co.ke",
-  },  {
+  },
+  {
     title: "MyStyleMag - African Fashion & Culture App",
     description:
       "A comprehensive React Native and Expo mobile application celebrating African fashion, culture and style. Users can discover curated outfits, create personal lookbooks, read fashion and culture articles, save favorite content, search by title or category, manage profiles and export their collections. The app integrates with the TechCrush REST API for authentication and content while using Context API and AsyncStorage for state and persistence.",
@@ -146,9 +147,9 @@ const projects: Project[] = [
       "Expo Vector Icons",
     ],
     category: ["mobile-web"],
-    githubHref:
-      "https://github.com/MuganziJames/mobile_team_App_techCrush.git",
-  },  {
+    githubHref: "https://github.com/MuganziJames/mobile_team_App_techCrush.git",
+  },
+  {
     title: "Smart Rider Tracking App",
     description:
       "A React Native and Expo logistics application for delivery riders in Nigeria. It combines high-accuracy GPS tracking, Google Maps route visualization, WebSocket communication and dynamic ETA calculations using the Google Distance Matrix and Directions APIs. Location updates run every 7 seconds, ETA refreshes every 30 seconds, and the WebSocket client reconnects automatically with exponential backoff.",
@@ -321,6 +322,8 @@ const projects: Project[] = [
   },
 ];
 
+const featuredTitles = ["Detent", "Datum", "Mandrel"];
+
 const filterTabs: { label: string; value: Category | "all" }[] = [
   { label: "All", value: "all" },
   { label: "Backend", value: "backend" },
@@ -394,67 +397,100 @@ export default function ProjectsPage() {
           {filteredProjects.map((project, index) => {
             const isExpanded = Boolean(expandedProjects[project.title]);
             const visualHref = project.githubHref ?? project.liveHref;
+            const isFeatured = featuredTitles.includes(project.title);
+            const prev = filteredProjects[index - 1];
+            const prevFeatured = prev
+              ? featuredTitles.includes(prev.title)
+              : null;
+            const sectionHeading =
+              prevFeatured === null || prevFeatured !== isFeatured
+                ? isFeatured
+                  ? "Engineering & AI Infrastructure"
+                  : "More Work"
+                : null;
 
             return (
-              <article
-                key={project.title}
-                className="border-t border-black/10 pt-6 flex flex-col"
-              >
-                <div className="flex items-start justify-between gap-4 mb-3">
-                  <div className="flex items-start gap-4 min-w-0">
-                    <span className="text-sm text-gray-400 tabular-nums mt-1">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h3 className="text-2xl font-bold leading-tight">
-                          {project.title}
-                        </h3>
-                        {project.badge && (
-                          <span
-                            className={`inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium tracking-wide uppercase border rounded-full ${
-                              project.badge === "Featured"
-                                ? "border-black/20 bg-black text-white"
-                                : "border-black/15 bg-black/[0.04] text-gray-700"
-                            }`}
-                          >
-                            {project.badge}
-                          </span>
+              <Fragment key={project.title}>
+                {sectionHeading && (
+                  <div className="lg:col-span-2 -mb-6">
+                    <h2 className="font-[family-name:var(--font-playfair)] text-2xl md:text-4xl font-bold">
+                      {sectionHeading}
+                    </h2>
+                    {isFeatured && (
+                      <p className="mt-2 text-gray-600 max-w-2xl">
+                        Systems at the intersection of software and structural
+                        engineering: agent governance, code-compliance
+                        automation and rebar optimization.
+                      </p>
+                    )}
+                  </div>
+                )}
+                <article className="border-t border-black/10 pt-6 flex flex-col">
+                  <div className="flex items-start justify-between gap-4 mb-3">
+                    <div className="flex items-start gap-4 min-w-0">
+                      <span className="text-sm text-gray-400 tabular-nums mt-1">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <h3 className="text-2xl font-bold leading-tight">
+                            {project.title}
+                          </h3>
+                          {project.badge && (
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 text-[11px] font-medium tracking-wide uppercase border rounded-full ${
+                                project.badge === "Featured"
+                                  ? "border-black/20 bg-black text-white"
+                                  : "border-black/15 bg-black/[0.04] text-gray-700"
+                              }`}
+                            >
+                              {project.badge}
+                            </span>
+                          )}
+                        </div>
+                        {project.tagline && (
+                          <p className="text-sm font-medium text-gray-800 mt-1.5 leading-snug">
+                            {project.tagline}
+                          </p>
                         )}
                       </div>
-                      {project.tagline && (
-                        <p className="text-sm font-medium text-gray-800 mt-1.5 leading-snug">
-                          {project.tagline}
-                        </p>
-                      )}
                     </div>
-                  </div>
 
-                  {project.githubHref && (
-                    <a
-                      href={project.githubHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border border-black/15 text-foreground hover:bg-black hover:text-white transition-colors"
-                      aria-label={`Inspect ${project.title} repository on GitHub`}
-                      title="Inspect repository on GitHub"
-                    >
-                      <FaGithub className="text-sm" aria-hidden="true" />
-                      <span>Repo</span>
-                    </a>
-                  )}
-                </div>
-
-                {project.visual && (
-                  <div className="my-4 overflow-hidden rounded-lg border border-black/10 bg-[#111214]">
-                    {visualHref ? (
+                    {project.githubHref && (
                       <a
-                        href={visualHref}
+                        href={project.githubHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block transition-transform duration-300 hover:scale-[1.01]"
-                        aria-label={`Open ${project.title} on GitHub`}
+                        className="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border border-black/15 text-foreground hover:bg-black hover:text-white transition-colors"
+                        aria-label={`Inspect ${project.title} repository on GitHub`}
+                        title="Inspect repository on GitHub"
                       >
+                        <FaGithub className="text-sm" aria-hidden="true" />
+                        <span>Repo</span>
+                      </a>
+                    )}
+                  </div>
+
+                  {project.visual && (
+                    <div className="my-4 overflow-hidden rounded-lg border border-black/10 bg-[#111214]">
+                      {visualHref ? (
+                        <a
+                          href={visualHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block transition-transform duration-300 hover:scale-[1.01]"
+                          aria-label={`Open ${project.title} on GitHub`}
+                        >
+                          <Image
+                            src={project.visual.src}
+                            alt={project.visual.alt}
+                            width={800}
+                            height={420}
+                            unoptimized
+                            className="w-full h-auto block"
+                          />
+                        </a>
+                      ) : (
                         <Image
                           src={project.visual.src}
                           alt={project.visual.alt}
@@ -463,93 +499,84 @@ export default function ProjectsPage() {
                           unoptimized
                           className="w-full h-auto block"
                         />
-                      </a>
-                    ) : (
-                      <Image
-                        src={project.visual.src}
-                        alt={project.visual.alt}
-                        width={800}
-                        height={420}
-                        unoptimized
-                        className="w-full h-auto block"
-                      />
-                    )}
-                  </div>
-                )}
+                      )}
+                    </div>
+                  )}
 
-                <p className="text-gray-600 leading-relaxed mb-5">
-                  {project.description}
-                </p>
-
-                {project.highlights && project.highlights.length > 0 && (
-                  <div className="mb-6">
-                    <button
-                      type="button"
-                      onClick={() => toggleProjectDetails(project.title)}
-                      aria-expanded={isExpanded}
-                      className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground underline-link hover:opacity-60 transition-opacity"
-                    >
-                      {isExpanded
-                        ? "Hide architecture & highlights"
-                        : "View architecture & highlights"}
-                    </button>
-
-                    {isExpanded && (
-                      <ul className="mt-4 space-y-2.5 border-l-2 border-black/15 pl-4 text-sm text-gray-600 leading-relaxed">
-                        {project.highlights.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
-
-                {project.impact && (
-                  <p className="text-gray-600 leading-relaxed mb-6">
-                    {project.impact}
+                  <p className="text-gray-600 leading-relaxed mb-5">
+                    {project.description}
                   </p>
-                )}
 
-                <div className="flex flex-wrap gap-x-4 gap-y-2 mb-6">
-                  {project.tags.map((tag) => (
-                    <span key={tag} className="tech-tag">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+                  {project.highlights && project.highlights.length > 0 && (
+                    <div className="mb-6">
+                      <button
+                        type="button"
+                        onClick={() => toggleProjectDetails(project.title)}
+                        aria-expanded={isExpanded}
+                        className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground underline-link hover:opacity-60 transition-opacity"
+                      >
+                        {isExpanded
+                          ? "Hide architecture & highlights"
+                          : "View architecture & highlights"}
+                      </button>
 
-                {(project.githubHref || project.liveHref) && (
-                  <div className="flex flex-wrap items-center gap-5 mt-auto pt-4 border-t border-black/5">
-                    {project.githubHref && (
-                      <a
-                        href={project.githubHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm font-medium underline-link transition-opacity hover:opacity-60"
-                        aria-label={`View ${project.title} on GitHub`}
-                      >
-                        <FaGithub className="text-base" aria-hidden="true" />
-                        GitHub
-                      </a>
-                    )}
-                    {project.liveHref && (
-                      <a
-                        href={project.liveHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm font-medium underline-link transition-opacity hover:opacity-60"
-                        aria-label={`Visit ${project.title}`}
-                      >
-                        <HiOutlineExternalLink
-                          className="text-base"
-                          aria-hidden="true"
-                        />
-                        Visit website
-                      </a>
-                    )}
+                      {isExpanded && (
+                        <ul className="mt-4 space-y-2.5 border-l-2 border-black/15 pl-4 text-sm text-gray-600 leading-relaxed">
+                          {project.highlights.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+
+                  {project.impact && (
+                    <p className="text-gray-600 leading-relaxed mb-6">
+                      {project.impact}
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap gap-x-4 gap-y-2 mb-6">
+                    {project.tags.map((tag) => (
+                      <span key={tag} className="tech-tag">
+                        {tag}
+                      </span>
+                    ))}
                   </div>
-                )}
-              </article>
+
+                  {(project.githubHref || project.liveHref) && (
+                    <div className="flex flex-wrap items-center gap-5 mt-auto pt-4 border-t border-black/5">
+                      {project.githubHref && (
+                        <a
+                          href={project.githubHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 text-sm font-medium underline-link transition-opacity hover:opacity-60"
+                          aria-label={`View ${project.title} on GitHub`}
+                        >
+                          <FaGithub className="text-base" aria-hidden="true" />
+                          GitHub
+                        </a>
+                      )}
+                      {project.liveHref && (
+                        <a
+                          href={project.liveHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 text-sm font-medium underline-link transition-opacity hover:opacity-60"
+                          aria-label={`Visit ${project.title}`}
+                        >
+                          <HiOutlineExternalLink
+                            className="text-base"
+                            aria-hidden="true"
+                          />
+                          Visit website
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </article>
+              </Fragment>
             );
           })}
         </div>
